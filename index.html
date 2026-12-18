@@ -134,8 +134,8 @@ footer{padding:0 0 40px;color:var(--mute);font-size:14px}
     <select id="sHero"></select>
     <div class="hint" id="sBeat"></div>
     <label for="sDmg">4. Damage dealt</label>
-    <input id="sDmg" inputmode="decimal" placeholder="e.g. 3.5B or 3,500,000,000">
-    <div class="hint">Use the "DMG dealt!" number, not the boss health bar. K, M, B and T work.</div>
+    <input id="sDmg" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. 3.5B or 372M">
+    <div class="hint" id="dmgPrev">Type it like the game shows it: 3.5B, 372M, 850K. Use the "DMG dealt!" number, not the boss health bar.</div>
     <label for="sName">5. Your name</label>
     <input id="sName" maxlength="40" autocomplete="nickname" placeholder="In-game name">
     <label class="chk"><input type="checkbox" id="sProxy"> I'm posting this for another player</label>
@@ -233,6 +233,8 @@ const closeSubmit=()=>{if(!busy)$("submitModal").hidden=true};
 $("openSubmit").onclick=()=>openSubmit();
 $("sCancel").onclick=closeSubmit;
 $("sHero").onchange=updBeat;$("sGuild").onchange=updBeat;
+const DMG_HINT=$("dmgPrev").textContent;
+$("sDmg").oninput=()=>{const v=$("sDmg").value.trim(),n=parseDmg(v);$("dmgPrev").textContent=!v?DMG_HINT:n>0?`= ${full(n)} damage`:"Use a number, optionally with K, M, B or T (like 3.5B)."};
 $("sProxy").onchange=e=>{$("sName").value=e.target.checked?"":load("ch-name")};
 
 /* square crop */
@@ -272,7 +274,7 @@ $("sForm").onsubmit=async e=>{
     await addDoc(collection(fs,"subs"),{hero,guild,player:name.slice(0,40),damage:dmg,thumb,shot:shot.id,proxy,at:serverTimestamp()});
     if(!proxy){store("ch-name",name);store("ch-guild",guild)}
     msg(m,`👑 New ${gName(guild)} ${hn} record: ${full(dmg)}!`,"ok");
-    $("sDmg").value="";resetPhoto();
+    $("sDmg").value="";$("dmgPrev").textContent=DMG_HINT;resetPhoto();
     setTimeout(()=>{busy=false;$("submitModal").hidden=true;location.hash=guild+"-hero-"+hero},1300);
   }catch(err){busy=false;msg(m,err&&err.code==="permission-denied"?"The board refused this entry. Check the details and try again.":"Couldn't save. Check your connection and try again.","bad")}
   finally{$("sGo").disabled=false}
